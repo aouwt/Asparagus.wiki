@@ -1,14 +1,20 @@
+# Asparagus
+
+*the language that makes you sat "what"*
+
+# Syntax
+
 In Asparagus, commands are all stored as 1 byte unsigned integers (`char`) in files. That means that instead of having text commands, it's like machine code: numbers represent commands. There are a possible 256 commands, and more are being added as development progresses.
 
 Commands' arguments are also stored as 1 byte unsigned integers following the command itself. In addition, some arguments **must** be literal, but most **must** represent a variable. That means in one command, the argument `FF` would mean 255, but in another it would mean the value of variable 255.
 
 When we show commands, arguments, and whole programs, they are shown as hexadecimal.
 
-The table below shows all commands in breif detail. Because of how many commands take variables as an input, whenever we say *argument 1*, we're referring to the contents of variable argument 1 unless we specify that the argument is literal.
+The table below shows all commands in brief detail. Because of how many commands take variables as an input, whenever we say *argument 1*, we're referring to the contents of variable argument 1 unless we specify that the argument is literal.
 
 | Command ID | Description                                                                                                                                 |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`        | Set variable argument 1 to argument 2 (literal) characters succeeding it  *(see [Variables](#Variables).)*                                  |
+| `0`        | Set variable argument 1 to argument 2 (literal) characters succeeding it  *(see [Variables](#Variables).)*                                  |
 | `1`        | Set variable argument 1 in slot argument 2 (literal) to variable argument 3 in current slot *(see [Variables](#Variables).)*                |
 | `2`        | Set the current variable slot to argument 1 (literal) *(see [Variables](#Variables).)*                                                      |
 | `3`        | Set variable argument 1 to environment variable argument 2 (literal) *(see [Variables/Environment Variables](#Environment-Variables).)*     |
@@ -54,6 +60,7 @@ There are nine writable system variables:
 | `6`  | Program window height                                    |
 | `8`  | Clipboard<sup>‡</sup>                                    |
 | `9`  | Program window title                                     |
+| `C`  | Set the error code                                       |
 | `FF` | The source code of the program (for quines!)<sup>•</sup> |
 
 <small><sup>\*</sup>*Not recommended, consider using goto instead.*
@@ -68,7 +75,7 @@ There are an additional 4 read-only environment variables:
 | `0` | Current variable slot                                                                                                                                                                                         |
 | `2` | Number of seconds past midnight                                                                                                                                                                               |
 | `A` | Version number of the interpreter *(see [Using the Interpreter/Version Numbering](#Version-Numbering).)*                                                                                                      |
-| `B` | The current operating system being used. It is represented in the following format:<br/>`[OS][TYPE]`<br/>where `[OS]` can be `[WINDOWS]`, `[LINUX]`, or `[MACOS]` and `[TYPE]` can be `[32BIT]` or `[64BIT]`. |
+| `B` | The current operating system being used. It is represented in the following format:<br/>`[OS][TYPE]`<br/>where `[OS]` can be `[WINDOWS]`, `[LINUX]`, or `[MACOS]` and `[TYPE]` can be `[32BIT]` or `[64BIT]`. |
 
 ## Math
 
@@ -80,7 +87,7 @@ The possible values for argument 1 are:
 | --- | ---------------------------------------------- |
 | `0` | Argument 3 + argument 4                        |
 | `1` | Argument 3 - argument 4                        |
-| `2` | Argument 3 • argument 4                        |
+| `2` | Argument 3 • argument 4                        |
 | `3` | <sup>Argument 3</sup>/<sub>argument 4</sub>    |
 | `4` | Argument 3<sup>argument 4</sup>                |
 | `5` | Argument 3 MOD argument 4                      |
@@ -94,9 +101,43 @@ The possible values for argument 1 are:
 
 ### Conditionals
 
+Using command `10`, you can perform several conditional operations. These are different from the math bitwise operators, as those are *bitwise* and these are *logical*. The difference? Instead of comparing the two numbers in binary form, bit by bit, they are compared as one big bit. The "bit" is off only when the variables evaluate to `0`, otherwise, they are on. Like the math operations, argument 1 specifies which conditional to perform, argument 2 is the variable to store the output (either 1 if it evaluates to true or 0 if false) and the following are the variables to perform the conditional on.
+
+The possible values for argument 1 are:
+
+| ID  | Description                                     |
+| --- | ----------------------------------------------- |
+| `0` | Argument 3 = argument 4 as strings<sup>\*</sup> |
+| `1` | Argument 3 AND argument 4                       |
+| `2` | Argument 3 OR argument 4                        |
+| `3` | Argument 3 XOR argument 4                       |
+| `4` | Argument 3 > argument 4<sup>\*</sup>            |
+
+<i><small><sup>\*</sup>Operation is **not** bitwise</small></i>
+
 ### Conversion
 
+Using command `12` you can convert a number into another number system (hex, octal, binary.) You can also use the [conversion prefixes](#Prefixes) to automatically convert a number to decimal when doing math and such.
+
+In command `12`, argument 1 specifies which conversion to perform, argument 2 is the destination variable, and argument 3 is the source. The [conversion prefix](#Prefixes) rules also apply here, as the number is converted to decimal before being converted to another system.
+
+This table shows the possible values for argument 1:
+
+| ID  | Description |
+| --- | ----------- |
+| `0` | Hexadecimal |
+| `1` | Octal       |
+| `2` | Binary      |
+
+You might notice that there is no way to convert a number back to decimal. That is because it is done automatically whenever a number is needed. If it is required to obtain a decimal number from another base, you can use command `11` like this: `11 06 (dest) (source)`
+
 #### Prefixes
+
+The conversion prefixes are used to specify that one number is in a certain base system, an will be converted to decimal whenever a number is needed. There are three different prefixes that can be used:
+
+- `&H` for hex
+- `&O` for octal
+- `&B` for binary
 
 ## Subroutines
 
@@ -105,3 +146,7 @@ The possible values for argument 1 are:
 ## Sound
 
 ### ML
+
+# Using the Interpreter
+
+To use the interpreter, you can execute it from the command line in the folllowing way:
